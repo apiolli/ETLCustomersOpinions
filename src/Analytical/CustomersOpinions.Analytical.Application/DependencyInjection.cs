@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IExtractionPipeline, ExtractionPipeline>();
         services.AddScoped<IDimensionLoadPipeline, DimensionLoadPipeline>();
+        services.AddScoped<IFactLoadPipeline, FactLoadPipeline>();
         return services;
     }
 }
