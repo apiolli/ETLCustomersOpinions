@@ -1,5 +1,4 @@
 using System.Data;
-using CustomersOpinions.Analytical.Domain.DataWarehouse.Dimensions;
 using CustomersOpinions.Analytical.Infrastructure.Configuration;
 using CustomersOpinions.Analytical.Infrastructure.Loading.Base;
 using CustomersOpinions.Analytical.Infrastructure.Persistence;
@@ -26,7 +25,7 @@ public sealed class ChannelDimensionLoader : DimensionLoaderBase
         CancellationToken cancellationToken)
     {
         var channels = await QueryAsync(connection, transaction, DimensionQueries.StagingChannels,
-            r => ToChannel(r.GetString(0), Text(r, 1)), cancellationToken);
+            r => ChannelCatalog.For(r.GetString(0), Text(r, 1)), cancellationToken);
 
         var before = await CountAsync(connection, transaction, cancellationToken);
 
@@ -45,11 +44,4 @@ public sealed class ChannelDimensionLoader : DimensionLoaderBase
         var inserted = await CountAsync(connection, transaction, cancellationToken) - before;
         return new LoadCounts(channels.Count, inserted, 0, channels.Count - inserted);
     }
-
-    private static DimChannel ToChannel(string kind, string? platform) => kind switch
-    {
-        "Survey" => new DimChannel { Channel = "Encuesta interna", Platform = "Formulario interno", SourceType = "Archivo CSV" },
-        "WebReview" => new DimChannel { Channel = "Reseña web", Platform = "Sitio web", SourceType = "BD relacional" },
-        _ => new DimChannel { Channel = "Red social", Platform = Clip(platform, 30, "Desconocida"), SourceType = "API REST" }
-    };
 }
