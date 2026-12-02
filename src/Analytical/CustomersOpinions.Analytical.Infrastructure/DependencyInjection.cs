@@ -33,6 +33,7 @@ public static class DependencyInjection
         AddValidatedOptions<SurveysSourceOptions>(services, configuration, SurveysSourceOptions.SectionName);
         AddValidatedOptions<SocialCommentsSourceOptions>(services, configuration, SocialCommentsSourceOptions.SectionName);
         AddValidatedOptions<DimensionLoadOptions>(services, configuration, DimensionLoadOptions.SectionName);
+        AddValidatedOptions<FactLoadOptions>(services, configuration, FactLoadOptions.SectionName);
         foreach (var name in new[] { DatabaseSourceOptions.WebReviews, DatabaseSourceOptions.Customers, DatabaseSourceOptions.Products })
         {
             services.AddOptions<DatabaseSourceOptions>(name)
@@ -74,6 +75,9 @@ public static class DependencyInjection
         services.AddTransient<IDimensionLoader, ChannelDimensionLoader>();
         services.AddTransient<IDimensionLoader, EventDimensionLoader>();
         services.AddTransient<IDimensionLoader, KeywordDimensionLoader>();
+
+        services.AddTransient<IFactLoader, OpinionFactLoader>();
+        services.AddTransient<IFactLoader, OpinionKeywordFactLoader>();
 
         return services;
     }
