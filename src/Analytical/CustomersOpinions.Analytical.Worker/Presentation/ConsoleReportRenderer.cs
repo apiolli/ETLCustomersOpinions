@@ -58,6 +58,33 @@ public sealed class ConsoleReportRenderer
         Console.WriteLine();
     }
 
+    public void Render(FactLoadReport report)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Fact load - {report.StartedAt.ToString("yyyy-MM-dd HH:mm", Culture)}");
+        Console.WriteLine();
+        Console.WriteLine(FactRow("Table", "Read", "Inserted", "Already loaded", "Rejected"));
+
+        foreach (var r in report.Results)
+        {
+            var table = r.TableName.Replace("dbo.", string.Empty);
+            if (r.Status == SourceStatus.Failed)
+                Console.WriteLine($"{table,-20}  ERROR: {r.Message}");
+            else
+                Console.WriteLine(FactRow(table, Number(r.Read), Number(r.Inserted), Number(r.AlreadyLoaded),
+                    Number(r.Rejected)));
+        }
+
+        Console.WriteLine();
+        if (report.TotalRejected > 0)
+            Console.WriteLine($"Rejected rows: {Number(report.TotalRejected)} (see log)");
+        Console.WriteLine($"Completed in {report.Elapsed.TotalSeconds.ToString("0.00", Culture)} s");
+        Console.WriteLine();
+    }
+
+    private static string FactRow(string table, string read, string inserted, string alreadyLoaded, string rejected) =>
+        $"{table,-20}{read,8}{inserted,10}{alreadyLoaded,16}{rejected,10}";
+
     private static string DimensionRow(string table, string read, string inserted, string updated, string unchanged) =>
         $"{table,-18}{read,8}{inserted,10}{updated,10}{unchanged,11}";
 

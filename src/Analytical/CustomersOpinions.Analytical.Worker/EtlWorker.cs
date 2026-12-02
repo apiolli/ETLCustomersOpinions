@@ -84,6 +84,20 @@ public sealed class EtlWorker : BackgroundService
             }
         }
 
+        if (_options.Stage is EtlStage.All or EtlStage.Facts)
+        {
+            if (failed)
+            {
+                _logger.LogWarning("Fact load skipped because a previous stage failed");
+            }
+            else
+            {
+                var facts = await scope.ServiceProvider.GetRequiredService<IFactLoadPipeline>().RunAsync(stoppingToken);
+                _renderer.Render(facts);
+                failed = facts.AnyFailed;
+            }
+        }
+
         Environment.ExitCode = failed ? 1 : 0;
     }
 }

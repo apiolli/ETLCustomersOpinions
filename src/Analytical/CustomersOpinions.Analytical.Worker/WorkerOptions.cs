@@ -15,7 +15,9 @@ public enum EtlStage
 
     Extraction,
 
-    Dimensions
+    Dimensions,
+
+    Facts
 }
 
 public sealed class WorkerOptions
