@@ -72,7 +72,7 @@ public sealed class OpinionFactLoader : FactLoaderBase
 
             pending.Rows.Add(sourceId, date.ToDateTime(TimeOnly.MinValue), productId,
                 (object?)customerId ?? DBNull.Value, channel.Channel, channel.Platform,
-                OpinionClassifier.Classify(row.Classification, score),
+                OpinionClassifier.Classify(row.Classification, score, row.Comment),
                 Clip(row.Comment, CommentLength, string.Empty), (object?)score ?? DBNull.Value);
 
             if (pending.Rows.Count >= Options.BatchSize)

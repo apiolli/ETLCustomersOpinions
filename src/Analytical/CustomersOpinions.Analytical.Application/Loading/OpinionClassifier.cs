@@ -9,10 +9,14 @@ public static class OpinionClassifier
 
     private static readonly string[] Known = { Positive, Neutral, Negative };
 
-    public static string Classify(string? label, byte? score)
+    public static string Classify(string? label, byte? score, string? comment)
     {
         var match = Known.FirstOrDefault(k => string.Equals(k, label?.Trim(), StringComparison.OrdinalIgnoreCase));
-        return match ?? FromScore(score);
+        if (match is not null)
+            return match;
+
+        var fromScore = FromScore(score);
+        return fromScore == Unclassified ? CommentSentimentClassifier.Classify(comment) : fromScore;
     }
 
     public static string FromScore(byte? score) => score switch
