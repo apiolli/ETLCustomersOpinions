@@ -73,6 +73,7 @@ La cabecera de cada página incluye una nota que explica la fórmula del % de sa
    - barras de comentarios por canal.
 2. **Satisfacción por producto:**
    - matriz Categoría → Producto con escala de color en % Satisfacción;
+   - barras 100 % apiladas con la mezcla de clasificación por categoría;
    - Top 10 y Bottom 10 de productos (mínimo 3 opiniones);
    - tendencia mensual;
    - columnas por categoría.
@@ -138,3 +139,12 @@ Antes de clasificar las redes sociales por texto, los valores eran 255 / 205 / 2
 - **Cifrado de la conexión:** SQL Server no aceptó la conexión cifrada y se aceptó la conexión sin cifrar, que es la que se usa en un servidor local.
 - **Primera versión de la tabla de detalle:** dio error porque dos columnas se llamaban igual ("Nombre" de Producto y de Cliente). Se corrigió con nombres visibles distintos.
 - **% Satisfacción en blanco con 0 positivas:** durante la revisión se vio que un mes con opiniones clasificadas pero sin ninguna positiva mostraba el % en blanco en vez de 0 %. Por ejemplo, septiembre de 2025 con productos de catálogo: 3 clasificadas, 0 positivas. Se corrigió con COALESCE en % Satisfacción y % Insatisfacción.
+- **Top/Bottom 10 incluían productos con menos de 3 opiniones:** en DAX, `BLANK() <= 10` da verdadero, así que los productos excluidos del ranking también pasaban el filtro. Se corrigió comprobando que la posición no esté en blanco (lo mismo en el Top 15 de palabras). Ahora solo aparecen 2 productos con 100 %, igual que en SQL.
+
+## Ajustes de diseño
+
+- El título y la nota de la cabecera tienen margen interno: el tema base dejaba el cuadro de texto sin padding y el título quedaba pegado al borde.
+- La línea de % satisfacción es recta en lugar de suavizada, para que no dibuje picos que no existen. En la tendencia pequeña de la página 2 se quitaron las etiquetas de datos para que no se amontonen.
+- Las barras 100 % muestran porcentajes sin decimales, y el anillo, con un decimal.
+- En la página 2, la matriz ya no se corta y el espacio libre de abajo lo ocupa la mezcla de clasificación por categoría. Las barras Top/Bottom 10 son más altas, para que se vean los 10 productos sin barra de desplazamiento.
+- Los encabezados de los segmentadores usan el mismo tamaño de letra.
